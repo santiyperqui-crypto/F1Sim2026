@@ -1,0 +1,36 @@
+name: Build F1Sim APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          F1SIM_OUTPUT_DIR: ${{ github.workspace }}/build/Android
+        with:
+          targetPlatform: Android
+          buildMethod: F1Sim.Editor.ApkBuilder.BuildFromCommandLine
+          customParameters: -f1Debug
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: F1Sim2026-APK
+          path: build/Android/*.apk
+          if-no-files-found: error
